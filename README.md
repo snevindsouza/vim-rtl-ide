@@ -131,3 +131,143 @@ Project config: optional `<root>/.rtlproject` (see `:help rtl-ide-project`); fix
 - LSP positions are character-based (correct for ASCII/BMP text); incremental sync, snippets, code actions, workspace symbols and signature help are not implemented.
 - `<Space>gr` without a server is a word search; `<Space>gi` is a pattern search.
 - Verible's server does not offer completion; the `[LSP]` source only appears with a server that advertises `completionProvider`.
+
+## Language Server (LSP) Setup
+
+The RTL IDE includes a built-in, plugin-free LSP client implemented entirely in Vimscript. It uses Vim's native job, channel, timer and JSON capabilities to communicate with external language servers over the Language Server Protocol (LSP).
+
+No Vim LSP plugins are required.
+
+### Verilog / SystemVerilog
+
+The recommended language server is **Verible Verilog Language Server** (`verible-verilog-ls`), provided by the [Verible](https://github.com/chipsalliance/verible) project.
+
+#### 1. Install Verible
+
+Download the appropriate prebuilt binary package for your operating system and architecture from:
+
+https://github.com/chipsalliance/verible/releases
+
+For Linux, extract the downloaded archive and locate `verible-verilog-ls`.
+
+Install the executable in a directory available in your `PATH`. For example, on Linux:
+
+```bash
+mkdir -p ~/.local/bin
+```
+
+Choose the Linux static x86-64 archive if your server is x86-64. If the machine is ARM, select the ARM release instead.
+
+For a typical release archive, extract it:
+```bash
+tar -xzf verible-*-linux-static-x86_64.tar.gz
+```
+
+The exact archive filename varies by release.
+
+Copy `verible-verilog-ls` into `~/.local/bin` and make it executable:
+Locate the executable:
+```bash
+find . -name verible-verilog-ls
+```
+You should find it inside the extracted directory, generally under bin/.
+
+Install it into your user-local binary directory:
+```bash
+cp ./verible-*/bin/verible-verilog-ls ~/.local/bin/
+chmod +x ~/.local/bin/verible-verilog-ls
+```
+
+If the extracted directory name or structure differs, use the exact path returned by find instead.
+
+Ensure `~/.local/bin` is included in your `PATH`. If necessary, add the following to your `~/.bashrc`:
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+Reload the shell configuration:
+
+```bash
+source ~/.bashrc
+```
+
+Verify the installation:
+
+```bash
+which verible-verilog-ls
+verible-verilog-ls --help
+```
+
+#### 2. Verify LSP detection
+
+Open Vim and run:
+
+```vim
+:RtlDoctor
+```
+
+The doctor report should detect the Verilog language server if it is available in `PATH`.
+
+#### 3. Automatic startup
+
+The LSP client automatically attempts to start the configured language server when a supported RTL buffer is opened.
+
+For Verilog/SystemVerilog, the server detection priority is:
+
+1. Project-specific LSP configuration
+2. Global LSP configuration
+3. `verible-verilog-ls`
+4. `veridian`
+5. `svls`
+
+If `verible-verilog-ls` is installed and available in `PATH`, it should be detected automatically without additional configuration.
+
+### LSP Commands
+
+| Command | Description |
+|---|---|
+| `:RtlLspStart` | Start the language server |
+| `:RtlLspStop` | Stop the language server |
+| `:RtlLspStatus` | Display LSP server status and capabilities |
+| `:RtlLspLog` | Display LSP communication log |
+| `:RtlHover` | Request hover information |
+| `:RtlDefinition` | Navigate to symbol definition |
+| `:RtlReferences` | Find symbol references |
+| `:RtlSymbols` | Display document symbols |
+| `:RtlRename` | Rename a symbol |
+| `:RtlFormat` | Format the current document |
+
+Some operations depend on the capabilities advertised by the selected language server.
+
+### LSP Diagnostics
+
+Language servers can publish diagnostics asynchronously. The RTL IDE processes these diagnostics and integrates them with its diagnostic display and navigation mechanisms.
+
+Diagnostics may include syntax, style and other analysis messages, depending on the language server.
+
+### VHDL
+
+The IDE also supports LSP server detection for VHDL.
+
+Supported server detection candidates include:
+
+- `vhdl_ls`
+- `ghdl-ls`
+
+Install and configure a compatible server according to its documentation. The RTL IDE will attempt to detect the configured or available server.
+
+### Troubleshooting
+
+If LSP does not start or a feature is unavailable:
+
+1. Run `:RtlDoctor` to verify Vim features and server detection.
+2. Run `:RtlLspStatus` to check the server state and advertised capabilities.
+3. Run `:RtlLspLog` to inspect the LSP communication log.
+4. Verify that the language server executable is available in `PATH`.
+5. Verify that the current buffer has the correct filetype.
+
+The LSP client requires a Vim build with job and channel support, JSON support, and the other required features reported by `:RtlDoctor`.
+
+The IDE does not depend on LSP for all functionality. Built-in symbol indexing, completion sources and tag-based navigation can still provide functionality when an LSP server is unavailable or does not support a particular operation.
+
