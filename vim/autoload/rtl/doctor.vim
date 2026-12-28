@@ -50,7 +50,7 @@ function! rtl#doctor#Run() abort
   call add(lines, '  config      ' . (filereadable(root . '/.rtlproject') ? root . '/.rtlproject' : '(none; defaults)'))
   call add(lines, '  filelist    ' . (empty(rtl#project#Filelist()) ? '(none)' : rtl#project#Filelist()))
   call add(lines, '  tags        ' . (filereadable(root . '/tags') ? root . '/tags (' . strftime('%Y-%m-%d %H:%M', getftime(root . '/tags')) . ')' : '(none; run :RtlTags)'))
-  call add(lines, '  lint tool   ' . (empty(rtl#project#ConfigGet('lint_tool', g:rtl_lint_tool)) ? 'auto: ' . join(rtl#lint#Available(&filetype =~# '^\%(verilog\|systemverilog\|vhdl\)$' ? &filetype : 'verilog'), ', ') : rtl#project#ConfigGet('lint_tool', g:rtl_lint_tool)))
+  call add(lines, '  lint tool   ' . (empty(rtl#project#ConfigGet('lint_tool', get(g:, 'rtl_lint_tool', ''))) ? 'auto: ' . join(rtl#lint#Available(&filetype =~# '^\%(verilog\|systemverilog\|vhdl\)$' ? &filetype : 'verilog'), ', ') : rtl#project#ConfigGet('lint_tool', get(g:, 'rtl_lint_tool', ''))))
   call add(lines, '  src dirs    ' . join(rtl#project#SrcDirs(), ', '))
   call add(lines, '  extensions  ' . join(rtl#project#Extensions(), ', '))
   call add(lines, '')
